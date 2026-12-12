@@ -291,7 +291,7 @@ function renderResults(data) {
     applyPrivacyDisplay();
 }
 
-// --- Option 1 + Active Liveness: Webcam Capture ---
+// --- Webcam Capture & Active Liveness ---
 const cameraModal = document.getElementById("camera-modal");
 const cameraVideo = document.getElementById("camera-video");
 const cameraGuide = document.getElementById("camera-guide");
@@ -522,7 +522,7 @@ runBenchBtn.addEventListener("click", async () => {
     }
 });
 
-// --- Option 5: Export JSON & Printable Report ---
+// --- Export JSON & Printable Report ---
 document.getElementById("export-json-btn").addEventListener("click", () => {
     if (!lastResult) return;
     const payload = {
