@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ekyc-ai / Document & Biometric</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <span class="brand-dot"></span>
+                <span class="brand-name">ekyc-ai</span>
+                <span class="brand-sep">/</span>
+                <span class="brand-sub">Document &amp; Biometric</span>
+            </div>
+
+            <nav class="nav-tabs">
+                <button type="button" class="nav-tab active" data-tab="studio">eKYC Studio</button>
+                <button type="button" class="nav-tab" data-tab="registry">Kho 1:N (<span id="registry-count">0</span>)</button>
+                <button type="button" class="nav-tab" data-tab="benchmark">Benchmark ONNX</button>
+            </nav>
+
+            <div class="topbar-actions">
+                <span class="status-pill">
+                    <span class="status-dot" id="system-dot"></span>
+                    <span id="system-status">Trực tuyến</span>
+                </span>
+                <button id="privacy-toggle-btn" class="top-btn" type="button" title="Bật/tắt che dữ liệu nhạy cảm">Che dữ liệu: Tắt</button>
+                <button id="reset-btn" class="top-btn hidden" type="button">Làm mới</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- TAB 1: eKYC Studio -->
+    <main id="tab-studio" class="workspace">
+        <div class="left-col">
+            <section class="panel engine-panel">
+                <div class="panel-head">
+                    <span class="panel-title">PIPELINE ENGINE</span>
+                    <span class="panel-state state-ok">Đã sẵn sàng</span>
+                </div>
+                <div class="engine-row">
+                    <div class="engine-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2a4 4 0 0 1 4 4v2a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4z" />
+                            <path d="M6 20v-2a6 6 0 0 1 12 0v2" />
+                        </svg>
+                    </div>
+                    <div class="engine-info">
+                        <div class="engine-name">InsightFace Buffalo_L &bull; PaddleOCR (vi)</div>
+                        <div class="engine-meta">OpenCV 856&times;540 &bull; Threshold: 0.45</div>
+                    </div>
+                    <span class="engine-tag">ONNX CPU</span>
+                </div>
+            </section>
+
+            <section class="panel upload-panel">
+                <div class="panel-head">
+                    <span class="panel-title">TỆP TIN &amp; XÁC MINH</span>
+                    <span class="panel-meta" id="file-meta">Chưa chọn ảnh</span>
+                </div>
+
+                <div class="upload-pair">
+                    <div class="dropzone" id="card-dropzone">
+                        <input type="file" id="card-input" accept="image/*" hidden>
+                        <div class="drop-placeholder" id="card-placeholder">
+                            <div class="drop-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                    <polyline points="17 8 12 3 7 8" />
+                                    <line x1="12" y1="3" x2="12" y2="15" />
+                                </svg>
+                            </div>
+                            <div class="drop-title">Ảnh thẻ (CCCD / SV)</div>
+                            <div class="drop-sub">Kéo thả hoặc bấm chọn</div>
+                        </div>
+                        <img id="card-preview" class="preview-img hidden" alt="ID Card Preview">
+                        <button type="button" class="cam-chip" data-cam-target="card" title="Chụp ảnh thẻ bằng Camera">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                                <circle cx="12" cy="13" r="4" />
+                            </svg>
+                            <span>Camera</span>
+                        </button>
+                    </div>
+
+                    <div class="dropzone" id="selfie-dropzone">
+                        <input type="file" id="selfie-input" accept="image/*" hidden>
+                        <div class="drop-placeholder" id="selfie-placeholder">
+                            <div class="drop-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                    <polyline points="17 8 12 3 7 8" />
+                                    <line x1="12" y1="3" x2="12" y2="15" />
+                                </svg>
+                            </div>
+                            <div class="drop-title">Ảnh chân dung (Selfie)</div>
+                            <div class="drop-sub">Kéo thả hoặc bấm chọn</div>
+                        </div>
+                        <img id="selfie-preview" class="preview-img hidden" alt="Selfie Preview">
+                        <span id="liveness-badge" class="liveness-chip hidden">LIVENESS OK</span>
+                        <button type="button" class="cam-chip" data-cam-target="selfie" title="Chụp Selfie + Active Liveness">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                                <circle cx="12" cy="13" r="4" />
+                            </svg>
+                            <span>Camera</span>
+                        </button>
+                    </div>
+                </div>
+
+                <button id="verify-btn" class="amber-btn" disabled>Chạy xác minh eKYC</button>
+
+                <div id="status-banner" class="result-toast hidden">
+                    <span class="toast-dot"></span>
+                    <span id="status-text">-</span>
+                </div>
+            </section>
+        </div>
+
+        <div class="right-col">
+            <section class="panel preview-panel">
+                <div class="widget-bar">
+                    <div class="widget-pills">
+                        <span class="w-pill w-muted" id="contour-tag">CHỜ XỬ LÝ</span>
+                        <span class="w-pill w-green hidden" id="verified-pill">KHỚP</span>
+                        <span class="w-pill w-red hidden" id="rejected-pill">KHÔNG KHỚP</span>
+                    </div>
+                    <span class="widget-spec">CARD 856&times;540</span>
+                </div>
+
+                <div class="preview-stage" id="preview-stage">
+                    <div class="stage-empty" id="stage-empty">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <rect x="3" y="5" width="18" height="14" rx="2" />
+                            <circle cx="8.5" cy="11.5" r="2" />
+                            <line x1="13" y1="10" x2="18" y2="10" />
+                            <line x1="13" y1="14" x2="17" y2="14" />
+                        </svg>
+                        <span>Ảnh thẻ sau căn chỉnh &amp; Face ROI sẽ hiển thị tại đây</span>
+                    </div>
+                    <img id="aligned-output" class="aligned-img hidden" alt="Aligned ID Card">
+                </div>
+
+                <div class="widget-footer">
+                    <span>EKYC WIDGET</span>
+                    <span id="res-latency">0 ms</span>
+                </div>
+            </section>
+
+            <section id="result-section" class="panel data-panel hidden">
+                <div class="panel-head">
+                    <span class="panel-title">KẾT QUẢ OCR &amp; SINH TRẮC</span>
+                    <span id="ocr-conf-tag" class="panel-meta">CONF 0.0%</span>
+                </div>
+
+                <div class="kv-list">
+                    <div class="kv-row">
+                        <span class="kv-key">Họ và tên</span>
+                        <span id="res-name" class="kv-val">-</span>
+                    </div>
+                    <div class="kv-row">
+                        <span class="kv-key">Số thẻ / CCCD</span>
+                        <span id="res-id" class="kv-val mono">-</span>
+                    </div>
+                    <div class="kv-row">
+                        <span class="kv-key">Ngày sinh</span>
+                        <span id="res-dob" class="kv-val mono">-</span>
+                    </div>
+                </div>
+
+                <div class="sim-block">
+                    <div class="sim-head">
+                        <span class="kv-key">Cosine Similarity (ngưỡng 0.45)</span>
+                        <span id="res-score" class="sim-val mono">0.0000</span>
+                    </div>
+                    <div class="progress-track">
+                        <div id="score-bar" class="progress-fill"></div>
+                    </div>
+                </div>
+
+                <div id="dup-banner" class="dup-box hidden">
+                    <div class="dup-head">
+                        <span class="dup-title" id="dup-title">KIỂM TRA TRÙNG LẶP 1:N</span>
+                        <span class="w-pill" id="dup-tag">-</span>
+                    </div>
+                    <div class="dup-desc" id="dup-desc">-</div>
+                </div>
+
+                <details class="raw-details">
+                    <summary>Xem dữ liệu OCR thô</summary>
+                    <pre id="res-raw"></pre>
+                </details>
+
+                <div class="export-row">
+                    <button type="button" id="export-json-btn" class="ghost-btn">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="7 10 12 15 17 10" />
+                            <line x1="12" y1="15" x2="12" y2="3" />
+                        </svg>
+                        <span>Tải JSON</span>
+                    </button>
+                    <button type="button" id="print-report-btn" class="ghost-btn">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 6 2 18 2 18 9" />
+                            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                            <rect x="6" y="14" width="12" height="8" />
+                        </svg>
+                        <span>In / Lưu PDF</span>
+                    </button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- TAB 2: 1:N Identity Registry -->
+    <main id="tab-registry" class="single-workspace hidden">
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <span class="panel-title">KHO DANH TÍNH 1:N (CHỐNG TRÙNG LẶP)</span>
+                    <p class="sub-desc">Tự động lưu vector khuôn mặt khi xác minh thành công để phát hiện trùng lặp danh tính ở các lần sau.</p>
+                </div>
+                <div class="btn-group">
+                    <button type="button" id="refresh-registry-btn" class="top-btn">Tải lại</button>
+                    <button type="button" id="clear-registry-btn" class="top-btn danger-outline">Xóa toàn bộ</button>
+                </div>
+            </div>
+            <div id="registry-list" class="registry-list">
+                <div class="empty-note">Chưa có danh tính nào được lưu.</div>
+            </div>
+        </section>
+    </main>
+
+    <!-- TAB 3: Benchmark ONNX vs PyTorch -->
+    <main id="tab-benchmark" class="single-workspace hidden">
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <span class="panel-title">BENCHMARK TỐC ĐỘ INFERENCE: PYTORCH FP32 VS ONNX RUNTIME</span>
+                    <p class="sub-desc">Đo thời gian suy luận trung bình trên CPU với kiến trúc ResNet-50 (input 1&times;3&times;224&times;224).</p>
+                </div>
+                <div class="btn-group">
+                    <select id="bench-runs" class="select-input">
+                        <option value="20" selected>20 lần chạy</option>
+                        <option value="50">50 lần chạy</option>
+                        <option value="100">100 lần chạy</option>
+                    </select>
+                    <button type="button" id="run-bench-btn" class="amber-btn compact-btn">Chạy Benchmark</button>
+                </div>
+            </div>
+
+            <div id="bench-empty" class="empty-note">Bấm "Chạy Benchmark" để đo thực tế trên máy của bạn (lần đầu cần vài giây để export ONNX).</div>
+
+            <div id="bench-results" class="bench-results hidden">
+                <div class="bench-cards">
+                    <div class="bench-card">
+                        <span class="kv-key">PyTorch FP32 Latency</span>
+                        <div id="bench-pt-ms" class="bench-val mono">-</div>
+                        <span id="bench-pt-fps" class="panel-meta mono">-</span>
+                    </div>
+                    <div class="bench-card">
+                        <span class="kv-key">ONNX Runtime Latency</span>
+                        <div id="bench-ort-ms" class="bench-val mono accent-green">-</div>
+                        <span id="bench-ort-fps" class="panel-meta mono">-</span>
+                    </div>
+                    <div class="bench-card">
+                        <span class="kv-key">Speedup Factor</span>
+                        <div id="bench-speedup" class="bench-val mono accent-amber">-</div>
+                        <span id="bench-meta" class="panel-meta mono">CPUExecutionProvider</span>
+                    </div>
+                </div>
+
+                <div class="bench-bars">
+                    <div class="bar-item">
+                        <div class="bar-label">
+                            <span>PyTorch FP32</span>
+                            <span id="bar-pt-label" class="mono">-</span>
+                        </div>
+                        <div class="progress-track tall">
+                            <div id="bar-pt" class="progress-fill" style="background:#71717a;"></div>
+                        </div>
+                    </div>
+                    <div class="bar-item">
+                        <div class="bar-label">
+                            <span>ONNX Runtime</span>
+                            <span id="bar-ort-label" class="mono">-</span>
+                        </div>
+                        <div class="progress-track tall">
+                            <div id="bar-ort" class="progress-fill" style="background:#22c55e;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Camera Capture + Active Liveness Modal -->
+    <div id="camera-modal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-head">
+                <span class="panel-title" id="camera-title">CHỤP ẢNH BẰNG CAMERA</span>
+                <button type="button" id="camera-close-btn" class="top-btn">Đóng</button>
+            </div>
+
+            <div id="liveness-controls" class="liveness-bar hidden">
+                <div class="liveness-step-text" id="liveness-prompt">Thử thách: Quay nhẹ đầu sang trái</div>
+                <div class="yaw-track">
+                    <div class="yaw-center-mark"></div>
+                    <div id="yaw-dot" class="yaw-dot"></div>
+                </div>
+            </div>
+
+            <div class="camera-stage">
+                <video id="camera-video" autoplay playsinline muted></video>
+                <div id="camera-guide" class="camera-guide"></div>
+            </div>
+            <p id="camera-error" class="camera-error hidden"></p>
+            <div class="modal-actions">
+                <button type="button" id="camera-capture-btn" class="amber-btn">Chụp ảnh</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+
+</html>
